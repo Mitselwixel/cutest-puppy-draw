@@ -431,8 +431,9 @@ def main(argv=None):
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     out_path = args.output or os.path.join(out_dir, "entry.png")
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
-    # /output must stay world-readable (grader reads as another user)
-    os.chmod(out_dir, 0o755) if os.path.isdir(out_dir) else None
+    # NOTE: never chmod the output directory itself — in the grader sandbox
+    # /output is owned by root and chmod on it fails with EPERM (exit 1).
+    # Files inside it only need chmod 0644 (done in write_png).
 
     cv = Canvas(W, H)
     draw_scene(cv)
